@@ -23,7 +23,7 @@ Per target:
 
 - `SKILL.md` and every file under the skill folder (`references/`, scripts).
 - What it delegates to or cites: subagent defs (`.claude/agents/`, `~/.claude/agents/`), sibling skills it routes to, rules and CLAUDE.md files it references.
-- Every rule in `.claude/rules/` and `~/.claude/rules/`, cited or not. Feeds the conflict check.
+- Every rule in `.claude/rules/` and `~/.claude/rules/`, cited or not. Feeds the conflict check; a `paths:`-scoped rule counts only if its globs can match files the skill works on.
 - Every other skill's name + description: both skill locations plus plugin skills in the session's skill listing. Feeds the collision check.
 
 ## Checks
