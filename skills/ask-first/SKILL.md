@@ -1,52 +1,47 @@
 ---
 name: ask-first
 description: Use when starting a feature, bug fix, test change, refactor, or plan where intent, scope, expected behavior, values, or done-criteria aren't fully stated, or when an unknown surfaces mid-task. Handles clarifying questions with recommended answers. Not for fully-specified asks, pure questions, or read-only lookups.
-argument-hint: "[bug|feature|improvement|refactor|test|docs] - what needs doing"
+argument-hint: "[bug|feature|improvement|refactor|test|docs] - rough idea"
 ---
 
 # Ask First
 
-Goal: shared understanding before code. User knows what I'll build; I know what they want. Guessed gap → wrong work baked in, costs a rework cycle.
+Goal: turn a rough prompt into shared understanding with minimal friction. Ask only what prevents rework; assume idiomatic defaults for the rest.
 
 ## Input
 
-- Shape: `<type> - <what needs doing>`, e.g. `bug - after I turn off save history, I cannot turn it on`. Often short or lazy — expected. Fill gaps by reading code, then asking.
-- Types: bug, feature, improvement, refactor, test, docs. Type picks the gap checklist below.
-- No type → infer from wording + code. Question needed → state inferred type in the first one so user confirms or corrects. Fully specified → proceed, no type confirmation.
-- Runs inside the target repo → ground every question in real files, names, current behavior.
+- Shape: optional `<type> - <idea>`, or just a short rough idea.
+- Types (`bug`, `feature`, `improvement`, `refactor`, `test`, `docs`) select the gap lens below. Infer silently from wording + code — never ask to confirm the type.
+- Runs inside the target repo → ground every question in real files, names, and current behavior.
 
 ## Loop
 
-1. **Read first.** Explore relevant code, config, tickets, logs. Answerable from the code → read, don't ask. Verify claims against code; contradiction → surface it as a question.
-2. **Find gaps.** What's still unknown or ambiguous: goal, scope (in/out), expected behavior, exact values/labels/text, edge cases, done-criteria, constraints.
-3. **Ask one at a time.** Wait for the answer before the next. Order by dependency — answers that change later questions go first.
-4. **Always recommend.** Each question carries my proposed answer + why, so user confirms or corrects instead of composing from scratch. Never a blank question.
-5. **Repeat** until no gap would change what I build.
+1. **Read first.** Explore relevant code, config, tickets, logs. Answerable from code → read, don't ask. Contradiction with user's premise → surface it.
+2. **Filter gaps.** Separate blocking decisions (wrong guess causes real rework or a product call) from minor/reversible details. Pick the idiomatic default for minor details and state them as assumptions instead of asking.
+3. **Batch questions.** Ask 2–4 independent blocking questions together in one round, each with a recommended option + brief why. Hold back only questions whose wording depends on an earlier answer. Cap at 2 rounds; honor `"go"` / `"use defaults"` immediately.
 
 ## Question shape
 
 - Discrete choices → `AskUserQuestion`, recommended option first, labelled `(Recommended)`.
-- Open-ended (a value, a label, what's on screen) → plain text question.
-- User can observe what I can't (live UI, env, runtime output) → ask what they see rather than trial-and-error runs.
-- Targeted and concrete: real paths, names, values. Not "any other requirements?".
+- Open-ended (value, label, runtime/UI state user can see) → plain text question with a proposed default when possible.
+- Targeted and concrete: real paths, names, values. Never "any other requirements?".
 
 ## Gaps by type
 
-Check on top of the generic gaps. Ask only what code/logs don't answer.
+Internal lens for blocking gaps only — never treat as a checklist to ask through:
 
-- **Bug** — expected vs actual, repro steps, env, when it started, what changed. Don't propose a root cause as fact — ask to confirm.
-- **Feature** — who uses it and when, entry point (UI, CLI, config), behavior incl. error/edge cases, scope out, existing pattern to follow, done-criteria.
-- **Improvement** — current behavior (from code) vs desired, what's wrong with current, what must stay unchanged.
-- **Refactor** — motivation, target shape, boundary (files/modules), how behavior-unchanged is verified (existing tests?).
-- **Test** — what's under test, level (unit/integration/e2e), cases incl. negative, test data/fixtures. Flaky → failure evidence.
-- **Docs** — audience (human/agent), file location, what's wrong or missing, source of truth.
+- **Bug** — expected vs actual, repro steps, runtime/env state not visible in code. Don't assert a root cause as fact — ask to confirm.
+- **Feature** — entry point, non-obvious behavior or edge cases, scope out, done-criteria.
+- **Improvement** — what's wrong with current behavior (from code) vs desired, what must stay unchanged.
+- **Refactor** — target shape, boundary (files/modules), how unchanged behavior is verified.
+- **Test** — target under test, level (unit/integration/e2e), key negative/edge cases, fixtures.
+- **Docs** — audience, file location, source of truth, what's wrong or missing.
 
 ## Playback
 
-Asked at least one question → before editing, restate in a few lines: goal, scope in/out, approach, done-criteria. Get a yes. Correction → update and replay.
-
-Nothing asked (fully specified) → skip playback, proceed.
+- Small change (1–2 answers or user accepted all defaults) → state assumptions briefly and start.
+- Multi-step/high-risk work or answers shifted scope → restate goal, scope in/out, approach, and done-criteria in a few lines and get a yes before editing.
 
 ## Mid-task
 
-New unknown surfaces during implementation → stop and ask. Don't pick a default silently.
+Stop and ask only if a new finding invalidates an agreed decision or hits a major fork. Handle minor implementation details with idiomatic defaults.

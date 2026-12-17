@@ -33,7 +33,7 @@ Claude answers in [ASD-STE100](https://www.asd-ste100.org/) Simplified Technical
 
 ## CLAUDE.md
 
-Standing instructions for every session: General, Engineering, File & Command Safety, Comments, Code Review Findings, External Docs. Copy it to `~/.claude/CLAUDE.md`, or to a repo root for one project.
+Standing instructions for every session: General, Engineering, Safety & Git, Reviews & External Content, External Docs. Copy it to `~/.claude/CLAUDE.md`, or to a repo root for one project.
 
 `## External Docs` sends library questions to [context7](https://context7.com/), an MCP server. Without it, Claude falls back to a web search. Connect it once:
 
@@ -55,7 +55,7 @@ A rule is a `.md` file in `~/.claude/rules/` that loads when Claude touches a fi
 A skill is a procedure for one job. Claude Code loads it on demand. See [`skills/README.md`](skills/README.md) for usage.
 
 - **compact-markdown**. Telegraphic markdown for AI-facing docs. Strips filler, keeps code and examples.
-- **ask-first**. Ask clarifying questions before acting instead of guessing. One question at a time, each with a recommended answer.
+- **ask-first**. Ask clarifying questions before acting instead of guessing. Only blocking questions, asked together, each with a recommended answer.
 - **handoff-session**. Hand the whole session over: state, decisions, blockers, next steps. Drops detail that no longer matters.
 - **offload-task**. Write one stuck problem into a standalone brief for a fresh session: goal, failing behaviour, repro, and every attempt with its result, whether a code change or a manual check.
 - **claude-project-rules**. Author `.claude/rules/*.md` with correct `paths:` scoping, lazy-load, and shared-rule symlinks.

@@ -3,7 +3,7 @@
 Reusable task workflows. A skill loads on demand when the task matches its description. Install steps are in the [root README](../README.md).
 
 - **compact-markdown** — telegraphic markdown for AI-facing docs. Strips filler, keeps code, examples, and concrete detail. The result stays readable for people.
-- **ask-first** — ask clarifying questions before acting instead of guessing. Reads the code first, asks one question at a time with a recommended answer, and restates the plan before editing.
+- **ask-first** — ask clarifying questions before acting instead of guessing. Reads the code first, asks only blocking questions in one batch, each with a recommended answer, and takes sensible defaults for the rest.
 - **handoff-session** — hand the whole session over: state, decisions, blockers, next steps. Drops detail that no longer matters.
 - **offload-task** — write one stuck problem into a standalone brief for a fresh session: goal, failing behaviour, repro, and every attempt with its result, whether a code change or a manual check.
 - **claude-project-rules** — author `.claude/rules/*.md`. Covers `paths:` scoping, lazy-load against always-on, symlinked shared rules, exclusions, and when to use a rule instead of CLAUDE.md or a skill.
