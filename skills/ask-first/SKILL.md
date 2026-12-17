@@ -18,7 +18,7 @@ Goal: turn a rough prompt into shared understanding with minimal friction. Ask o
 
 1. **Read first.** Explore relevant code, config, tickets, logs. Answerable from code → read, don't ask. Contradiction with user's premise → surface it.
 2. **Filter gaps.** Separate blocking decisions (wrong guess causes real rework or a product call) from minor/reversible details. Pick the idiomatic default for minor details and state them as assumptions instead of asking.
-3. **Batch questions.** Ask every independent blocking question together in one round (1 is fine; more than 4 → split across rounds, the `AskUserQuestion` limit), each with a recommended option + brief why. Hold back only questions whose wording depends on an earlier answer. Cap at 2 rounds; honor `"go"` / `"use defaults"` immediately.
+3. **Batch questions.** Ask every independent blocking question together in one round (1 is fine; more than 4 → split across rounds, the `AskUserQuestion` limit), each with a recommended option + brief why. Hold back only questions whose wording depends on an earlier answer. Cap at 2 rounds; honor `"go"` / `"use defaults"` immediately. Blockers still open after round 2 → list each with its recommended answer in the playback and wait for a yes; never turn one into a silent assumption.
 
 ## Question shape
 

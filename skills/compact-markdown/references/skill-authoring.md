@@ -15,7 +15,7 @@ Skill encodes the user's process, not the agent's assumptions. Before writing, a
 - Inputs, outputs, tools, sibling skills it routes to.
 - Edge cases and hard rules.
 
-Ask targeted questions, one at a time (`ask-first` skill has the loop). Don't fill gaps with guesses — a wrong assumption gets baked into every future run.
+Ask targeted blocking questions, independent ones together (`ask-first` skill has the loop). Don't fill gaps with guesses — a wrong assumption gets baked into every future run.
 
 ## Description field
 
