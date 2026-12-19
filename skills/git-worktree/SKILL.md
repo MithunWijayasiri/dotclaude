@@ -28,9 +28,9 @@ powershell -NoProfile -File "$SKILL\scripts\wt-create.ps1" -Main "$MAIN"
 
 Exit 1 → already inside `.claude/worktrees/`; worktrees don't nest. Tell user to `/git-worktree remove` or exit first.
 
-**2. Enter.** Enter a new worktree named `<name>` through the harness → it creates `.claude/worktrees/<name>` on a new branch and switches session cwd. Set `WT` = its path. Report the branch name.
+**2. Enter.** The harness picks the base ref (usually `origin/<default-branch>`, not local HEAD). User wants to stack on unpushed local work → stop before entering: the base comes from harness settings; ask to change it, or let the user change it. Never change it silently.
 
-The harness picks the base ref (usually `origin/<default-branch>`, not local HEAD). User wants to stack on unpushed local work → tell them the base comes from harness settings; don't change it silently.
+Enter a new worktree named `<name>` through the harness → it creates `.claude/worktrees/<name>` on a new branch and switches session cwd. Set `WT` = its path. Report the branch name.
 
 **3. node_modules + `.env`** (one script):
 
@@ -90,9 +90,9 @@ powershell -NoProfile -File "$SKILL\scripts\wt-remove.ps1" -Wt "$WT" -Unlink
 
 Removes the junction only (non-recursive `DirectoryInfo.Delete()`; target keeps contents). Real directory or none → untouched. Exit codes: 0 ok, 1 error, 3 `node_modules` is a non-junction link (e.g. symlink). 1 or 3 → stop, tell user; no step 4 while a link may still be live. Script never removes the worktree itself.
 
-**4. Remove.** Session created the worktree → exit it through the harness with removal (discard changes only after step-2 confirmation).
+**4. Remove.** Target is the current worktree and this session created it → exit it through the harness with removal (discard changes only after step-2 confirmation).
 
-Otherwise exit it, keeping it, to return to main repo, then:
+Otherwise return to main repo (inside a worktree → exit it, keeping it), then:
 
 ```bash
 git worktree remove <path>

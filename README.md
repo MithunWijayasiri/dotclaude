@@ -115,7 +115,7 @@ The value is the frontmatter `name:`, not the filename. It takes effect from you
 Optional: [context7](https://context7.com/) is an MCP server that gives Claude current library docs instead of answers from memory. Connect it once:
 
 ```bash
-claude mcp add --scope user --transport http --header "Authorization: Bearer YOUR_API_KEY" context7 https://mcp.context7.com/mcp
+claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp --header "Authorization: Bearer YOUR_API_KEY"
 ```
 
 > [!TIP]
