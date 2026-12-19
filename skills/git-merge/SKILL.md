@@ -56,7 +56,7 @@ bash scripts/merge-stash.sh pop                     # pops recorded SHA; no-op i
 - **Short commit message — one line only.** `git commit --no-edit` after a conflicted merge auto-appends a `Conflicts:` file list → bloated message. Always commit with explicit `-m "Merge remote-tracking branch 'origin/<target>' into <current-branch>"`. Same for `--amend` (step 6): `git commit --amend -m "<same one-liner>"`, never `--amend --no-edit` (keeps bloated message).
 - **Redirect pre-commit hook output.** Lint/typecheck hook can dump tens of KB on `git commit`. Send to file (`> commit.log 2>&1`); never `--no-verify`, hook must run; surface only exit code + `grep -iE 'error|fail' commit.log`. `git commit` only; `git stash pop` runs no hooks.
 - Stash pop usually auto-merges shared files cleanly (3-way: stash base / merged file / local edits). Re-conflict → combine merged-target version + local tweaks, then `git restore --staged <file>`, not `git add` (clears the conflict, keeps local edits unstaged and out of any commit), then `git stash drop <ref>`.
-- **`--no-overwrite-ignore` on both merges.** Untracked files abort a merge by default; *ignored* files are overwritten silently. Flag makes git abort on those too — verified on `--ff-only`; NOT on a true merge with git 2.54 (default `ort` strategy overwrote silently). Treat it as a backstop only: move every recon-reported ignored collision aside before merging.
+- **`--no-overwrite-ignore` on both merges.** Untracked files abort a merge by default; *ignored* files are overwritten silently. Flag makes git abort on those too — verified on `--ff-only`; NOT on a true merge (default `ort` strategy overwrote silently). Treat it as a backstop only: move every recon-reported ignored collision aside before merging.
 - Non-colliding untracked files (scratch dir, local notes, Windows `nul` artifact) don't block merge; leave them. `git stash push` leaves them too.
 - **Colliding path** (recon COLLISIONS, untracked/ignored): either merge adding a tracked file where an untracked/ignored file sits aborts (`untracked working tree files would be overwritten`), `--ff-only` sync included. Move colliding ones aside (or `git stash push -u -- <path>`) before merging. Never restore over the path after: it now holds the tracked version. Diff moved copy vs tracked, ask user how to reconcile (local secrets must not land in the tracked file). Leave every non-colliding file alone.
 
@@ -65,7 +65,7 @@ bash scripts/merge-stash.sh pop                     # pops recorded SHA; no-op i
 Understand both sides before editing.
 
 - **Most conflicts additive** — both sides added different methods/fields/params adjacent → **keep both**.
-- Read full file region (Read tool), not just combined `diff --cc`; it hides shared context.
+- Read full file region, not just combined `diff --cc`; it hides shared context.
 - Overlapping logic → combine faithfully (keep both guards/branches).
 - Both sides changed SAME action → prefer newer/more-robust pattern, consistent with already-merged sibling blocks.
 - Parameterized method (HEAD) whose defaults reproduce target's plain version → keep parameterized superset.
@@ -110,7 +110,7 @@ After the commit, run `bash scripts/merge-verify.sh [-- <check command>]` again.
 
 ## 8. Cleanup
 
-Remove scratch files from investigation (e.g. `commit.log`, temp `git show > file`; Read can't open `/tmp` on Windows).
+Remove scratch files from investigation (e.g. `commit.log`, temp `git show > file`).
 
 ## Extra
 

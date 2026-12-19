@@ -5,7 +5,7 @@ argument-hint: "Task or plan file to execute (optional: defaults to current task
 disable-model-invocation: true
 ---
 
-Main session = planner + reviewer. Sonnet subagents = workers. Goal: token-heavy edits (file sweeps, renames, translations, build/test loops) run on the cheaper model and stay out of main context; main spends tokens only on survey, briefs, and review.
+Main session = planner + reviewer. Subagents on a cheaper model = workers. Goal: token-heavy edits (file sweeps, renames, translations, build/test loops) run on the cheaper model and stay out of main context; main spends tokens only on survey, briefs, and review.
 
 ## Pays off vs. not
 
@@ -25,9 +25,9 @@ Main session = planner + reviewer. Sonnet subagents = workers. Goal: token-heavy
 - Stages touching the same files → sequential. Disjoint files within one stage → parallel agents in one message; still one review, one commit.
 - Each stage leaves the build green.
 
-## 3. Brief (one Agent call per stage)
+## 3. Brief (one worker per stage)
 
-`Agent(model: "sonnet", subagent_type: "general-purpose")`. Brief is the worker's only context:
+Brief is the worker's only context:
 
 - Repo path, branch, what earlier stages already did, "read CLAUDE.md first" + its hard rules (warnings-as-errors, encoding/BOM/line endings, style).
 - Goal in one line + "Do" list: exact paths, line numbers, literal before → after strings.
@@ -55,11 +55,11 @@ Worker's own grep only checks old names → misses mangled new names (e.g. every
 - Stages with no rename pair (strings, translations, build/fix loops) → read the whole staged diff (`git diff --cached -U0`).
 - Mangle check: grep new name glued to extra letters, e.g. `grep -rnE "[A-Za-z]NEW|NEW[A-Za-z]"`, and odd variants (doubled prefix, wrong case).
 - Check the worker's Uncertain list item by item.
-- Small fix → edit inline, re-stage, re-run the filter. Larger → `SendMessage` to same agent with the exact problem (keeps its context).
+- Small fix → edit inline, re-stage, re-run the filter. Larger → send the exact problem back to the same worker (keeps its context).
 - Run build + test + format yourself, quiet output (grep summary lines). Checks rewrote tracked files → re-stage the stage's paths and re-run the filter. Green → commit (if approved) with Conventional Commit subject → next stage. Red → no commit, no next stage; fix or send back.
 
 ## 5. Report
 
 - Table: commit SHA + one-line what.
-- Subagent tokens per stage (from task notifications) + bugs caught in review.
+- Subagent tokens per stage + bugs caught in review.
 - Manual test list (UI, external integrations) the agents couldn't run.
