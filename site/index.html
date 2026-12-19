@@ -609,7 +609,7 @@ Want me to make the change?</pre>
       <p class="note">Use a <code>.claude/</code> folder inside a repo instead of <code>~/.claude/</code> to scope any of this to that one project. Copying <code>CLAUDE.md</code> overwrites the file at the target, so read your own first.</p>
 
       <h3 class="sub">Connect context7</h3>
-      <p><a href="https://context7.com/">context7</a> gives Claude current library, framework, and CLI docs instead of answers from memory. It is an MCP server, not a file in this repo. Without it connected, Claude falls back to a web search. Connect it once, at user scope:</p>
+      <p><a href="https://context7.com/">context7</a> gives Claude current library, framework, and CLI docs instead of answers from memory. It is an MCP server, not a file in this repo. Connect it once, at user scope:</p>
       <figure class="code">
         <figcaption>shell</figcaption>
 <pre><span class="k">claude</span> mcp add --scope user --transport http context7 https://mcp.context7.com/mcp --header <span class="k">"Authorization: Bearer YOUR_API_KEY"</span></pre>
