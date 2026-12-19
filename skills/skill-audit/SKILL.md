@@ -32,7 +32,7 @@ Rubric: every section of `skill-authoring.md`.
 
 Audit-only additions:
 
-- **Outdated refs** — every cited path, file, agent, skill, command, script, and folder exists. Verify files with Glob/Grep, skills against disk + session skill listing; never from memory. Repo-relative path outside cwd or unverifiable CLI → `Not verified`. Confirmed missing → finding; unclear replacement → question in `Fix`, don't guess.
+- **Outdated refs** — every cited path, file, agent, skill, command, script, and folder exists. Verify files on disk, skills against disk + session skill listing; never from memory. Repo-relative path outside cwd or unverifiable CLI → `Not verified`. Confirmed missing → finding; unclear replacement → question in `Fix`, don't guess.
 - **Instruction conflict** — contradicts global/project CLAUDE.md or a rule (e.g. routes to a skill/agent CLAUDE.md doesn't sanction, auto-runs checks CLAUDE.md forbids).
 - **Cross-file duplication** — restates its subagent's contract, CLAUDE.md, or a rule → pointer or cut.
 - **Collision** — triggers overlap another skill or a built-in slash command, with no `Not for → <sibling>` clause on either side. Manual-only → name collision only.

@@ -33,16 +33,7 @@ Claude answers in [ASD-STE100](https://www.asd-ste100.org/) Simplified Technical
 
 ## CLAUDE.md
 
-Standing instructions for every session: General, Engineering, Safety & Git, Reviews & External Content, External Docs. Copy it to `~/.claude/CLAUDE.md`, or to a repo root for one project.
-
-`## External Docs` sends library questions to [context7](https://context7.com/), an MCP server. Without it, Claude falls back to a web search. Connect it once:
-
-```bash
-claude mcp add --scope user --transport http --header "Authorization: Bearer YOUR_API_KEY" context7 https://mcp.context7.com/mcp
-```
-
-> [!TIP]
-> Get a free key from the [context7 dashboard](https://context7.com/dashboard). To run the server locally instead: `claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp --api-key YOUR_API_KEY`.
+Standing instructions for every session: General, Engineering, Safety & Git, Reviews. Copy it to `~/.claude/CLAUDE.md`, or to a repo root for one project.
 
 ## Rules
 
@@ -55,7 +46,7 @@ A rule is a `.md` file in `~/.claude/rules/` that loads when Claude touches a fi
 A skill is a procedure for one job. Claude Code loads it on demand. See [`skills/README.md`](skills/README.md) for usage.
 
 - **compact-markdown**. Telegraphic markdown for AI-facing docs. Strips filler, keeps code and examples.
-- **ask-first**. Ask clarifying questions before acting instead of guessing. Only blocking questions, asked together, each with a recommended answer.
+- **ask-first**. Ask clarifying questions before acting instead of guessing. Keeps asking until you and Claude agree on what to build.
 - **handoff-session**. Hand the whole session over: state, decisions, blockers, next steps. Drops detail that no longer matters.
 - **offload-task**. Write one stuck problem into a standalone brief for a fresh session: goal, failing behaviour, repro, and every attempt with its result, whether a code change or a manual check.
 - **claude-project-rules**. Author `.claude/rules/*.md` with correct `paths:` scoping, lazy-load, and shared-rule symlinks.
@@ -67,9 +58,9 @@ A skill is a procedure for one job. Claude Code loads it on demand. See [`skills
 - **skill-audit**. Audit an existing skill and report findings before editing. Edits only what you approve. Manual: `/skill-audit`.
 - **github-issue-creator**. Turn raw notes, logs, or screenshots into a GitHub issue that follows the repo's templates and labels. Shows the draft first and creates it with `gh` only after you approve.
 - **readme-craft**. Scaffold or restyle a README with a centered header, badges from one source, and GitHub markdown patterns. Skips vanity badges.
-- **visualize-it**. Explain a concept, feature, problem, or piece of code as one visual page, built from the real source. The page is a Claude artifact when the Artifact tool is available, otherwise a standalone HTML file in the current folder. Manual: `/visualize-it`.
+- **visualize-it**. Explain a concept, feature, problem, or piece of code as one visual page, built from the real source. The page is a Claude artifact when Claude can publish one, otherwise a standalone HTML file in the current folder. Manual: `/visualize-it`.
 - **study-notes**. Turn a syllabus, course PDF, markdown file, or link into study notes: an outline per chapter and learning objective, then notes that stick to the source. Writes to Notion, an Obsidian vault, or plain markdown. Manual: `/study-notes`.
-- **orchestrate**. Run a large multi-file change as staged Sonnet subagent work. Claude plans each stage and reviews its diff before the next one starts. Manual: `/orchestrate`.
+- **orchestrate**. Run a large multi-file change as staged subagent work on a cheaper model. Claude plans each stage and reviews its diff before the next one starts. Manual: `/orchestrate`.
 - **svg-craft**. Create or polish SVG art and animation with depth, consistent light, and seamless motion. Checks every change against a headless Chrome render.
 - **fuckingwebsite**. Build a cheat sheet, checklist, or pocket calculator as one offline HTML file for your phone. Facts first, no AI-default look, checklist state saved.
 
@@ -120,6 +111,15 @@ Then run `/config` and pick a style under **Output style**. Claude Code saves th
 ```
 
 The value is the frontmatter `name:`, not the filename. It takes effect from your next message.
+
+Optional: [context7](https://context7.com/) is an MCP server that gives Claude current library docs instead of answers from memory. Connect it once:
+
+```bash
+claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp --header "Authorization: Bearer YOUR_API_KEY"
+```
+
+> [!TIP]
+> Get a free key from the [context7 dashboard](https://context7.com/dashboard). To run the server locally instead: `claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp --api-key YOUR_API_KEY`.
 
 ## Credits
 

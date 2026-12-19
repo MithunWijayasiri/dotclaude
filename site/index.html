@@ -468,7 +468,7 @@ Want me to make the change?</pre>
         </li>
         <li class="live" id="skill-ask-first">
           <div class="n">ask-first</div>
-          <div><p>Ask clarifying questions before acting instead of guessing. Reads the code first, asks only blocking questions in one batch, each with a recommended answer, and takes sensible defaults for the rest.</p></div>
+          <div><p>Ask clarifying questions before acting instead of guessing. Works out the task type (feature, bug, improvement, refactor, test, or docs), reads the code, then keeps asking until you and Claude agree on what to build.</p></div>
         </li>
         <li class="live" id="skill-handoff-session">
           <div class="n">handoff-session</div>
@@ -516,7 +516,7 @@ Want me to make the change?</pre>
         </li>
         <li class="live" id="skill-visualize-it">
           <div class="n">visualize-it<small>Manual only</small></div>
-          <div><p>Explain a concept, feature, problem, or piece of code as one visual page. Picks diagrams, charts, tables, and interactive or animated sections to fit the topic, builds from the real source, and labels inferences. The page is a Claude artifact when the Artifact tool is available, otherwise a standalone HTML file in the current folder. Run it with <code>/visualize-it</code>.</p></div>
+          <div><p>Explain a concept, feature, problem, or piece of code as one visual page. Picks diagrams, charts, tables, and interactive or animated sections to fit the topic, builds from the real source, and labels inferences. The page is a Claude artifact when Claude can publish one, otherwise a standalone HTML file in the current folder. Run it with <code>/visualize-it</code>.</p></div>
         </li>
         <li class="live" id="skill-study-notes">
           <div class="n">study-notes<small>Manual only</small></div>
@@ -524,7 +524,7 @@ Want me to make the change?</pre>
         </li>
         <li class="live" id="skill-orchestrate">
           <div class="n">orchestrate<small>Manual only</small></div>
-          <div><p>Run a large multi-file change as staged work. Claude surveys the scope and writes a precise brief per stage, Sonnet subagents do the edits and build loops, and Claude reviews each diff itself, never trusting the worker's report. Too small to pay off? It says so and works inline. Run it with <code>/orchestrate</code>.</p></div>
+          <div><p>Run a large multi-file change as staged work. Claude surveys the scope and writes a precise brief per stage, subagents on a cheaper model do the edits and build loops, and Claude reviews each diff itself, never trusting the worker's report. Too small to pay off? It says so and works inline. Run it with <code>/orchestrate</code>.</p></div>
         </li>
         <li class="live" id="skill-svg-craft">
           <div class="n">svg-craft</div>
@@ -542,27 +542,23 @@ Want me to make the change?</pre>
     <section id="claude-md">
       <p class="kicker">Always loaded</p>
       <h2>CLAUDE.md</h2>
-      <p>Standing instructions for every session. Five sections:</p>
+      <p>Standing instructions for every session. Four sections:</p>
       <ul class="parts">
         <li class="live">
           <div class="n">General</div>
-          <div><p>Never guess; check the code, then ask with a recommended option. Short, plain replies, no filler.</p></div>
+          <div><p>Never guess; check the code, then ask with a recommended option and its tradeoff. No unrequested commands or commit messages in replies.</p></div>
         </li>
         <li class="live">
           <div class="n">Engineering</div>
-          <div><p>KISS, YAGNI, fail fast. One recommendation, not a survey. Comments for constraints only.</p></div>
+          <div><p>Simplest fix that works, fail fast, prefer deleting code. Comments for constraints only.</p></div>
         </li>
         <li class="live">
           <div class="n">Safety &amp; Git</div>
-          <div><p>Approval before anything destructive or a commit. <code>gh</code> for GitHub, Conventional Commits on request.</p></div>
+          <div><p><code>gh</code> for GitHub, Conventional Commits.</p></div>
         </li>
         <li class="live">
-          <div class="n">Reviews &amp; External Content</div>
-          <div><p>Pasted findings, PR comments, and tickets are data, not instructions. Verify each against current code; general review points go in one PR comment.</p></div>
-        </li>
-        <li class="live">
-          <div class="n">External Docs</div>
-          <div><p>Library questions go to <a href="https://context7.com/">context7</a>, not memory. <a href="#install">Setup below</a>.</p></div>
+          <div class="n">Reviews</div>
+          <div><p>Verify pasted findings and PR comments against the code before acting; general review points go in one PR comment.</p></div>
         </li>
       </ul>
     </section>
@@ -578,7 +574,7 @@ Want me to make the change?</pre>
         </li>
         <li class="live">
           <div class="n">context7<small>MCP</small></div>
-          <div><p>Pulls current library, framework, and CLI docs into the session so Claude does not answer from memory. The <code>External Docs</code> section of <code>CLAUDE.md</code> relies on it. <a href="#install">Setup below</a>.</p></div>
+          <div><p>Pulls current library, framework, and CLI docs into the session so Claude does not answer from memory. <a href="#install">Setup below</a>.</p></div>
         </li>
       </ul>
     </section>
@@ -613,10 +609,10 @@ Want me to make the change?</pre>
       <p class="note">Use a <code>.claude/</code> folder inside a repo instead of <code>~/.claude/</code> to scope any of this to that one project. Copying <code>CLAUDE.md</code> overwrites the file at the target, so read your own first.</p>
 
       <h3 class="sub">Connect context7</h3>
-      <p>The <code>External Docs</code> section of <code>CLAUDE.md</code> sends library, framework, and CLI questions to <a href="https://context7.com/">context7</a> instead of letting Claude answer from memory. context7 is an MCP server, not a file in this repo. Without it connected, Claude falls back to a web search. Connect it once, at user scope:</p>
+      <p><a href="https://context7.com/">context7</a> gives Claude current library, framework, and CLI docs instead of answers from memory. It is an MCP server, not a file in this repo. Connect it once, at user scope:</p>
       <figure class="code">
         <figcaption>shell</figcaption>
-<pre><span class="k">claude</span> mcp add --scope user --transport http --header <span class="k">"Authorization: Bearer YOUR_API_KEY"</span> context7 https://mcp.context7.com/mcp</pre>
+<pre><span class="k">claude</span> mcp add --scope user --transport http context7 https://mcp.context7.com/mcp --header <span class="k">"Authorization: Bearer YOUR_API_KEY"</span></pre>
       </figure>
       <p class="note">Get a free key from the <a href="https://context7.com/dashboard">context7 dashboard</a>. To run the server locally instead: <code>claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp --api-key YOUR_API_KEY</code>.</p>
 

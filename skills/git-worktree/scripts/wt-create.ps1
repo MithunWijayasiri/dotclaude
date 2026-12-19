@@ -1,6 +1,6 @@
 # Provision a worktree: nesting guard, shared node_modules junction, root .env* copy.
 # Usage: wt-create.ps1 -Main <main repo> [-Wt <worktree>] [-ForceJunction]
-#   -Wt omitted -> guard only (run before EnterWorktree).
+#   -Wt omitted -> guard only (run before entering the worktree).
 # Exit: 0 ok, 1 error/guard refusal, 2 lockfile DRIFT (node_modules not linked).
 param(
     [Parameter(Mandatory = $true)][string]$Main,
@@ -17,7 +17,7 @@ try {
     $Main = Norm $Main
     if (-not (Test-Path -LiteralPath $Main -PathType Container)) { throw "Main not found: $Main" }
 
-    # Guard-only mode runs before EnterWorktree, so cwd is still where the user started.
+    # Guard-only mode runs before entering the worktree, so cwd is still where the user started.
     $cwd = (Get-Location).Path + '\'
     if ((CountNest $Main) -gt 0 -or (-not $Wt -and (CountNest $cwd) -gt 0)) {
         throw "already inside .claude\worktrees (Main=$Main, cwd=$cwd); worktrees don't nest. Remove or exit the current worktree first."

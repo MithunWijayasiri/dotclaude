@@ -31,7 +31,7 @@ Wide table or diagram → scrolls inside its own wrapper (`overflow-x: auto`), n
 
 ## Mermaid
 
-User's choice; overrides the `artifact-diagramming` skill's inline-SVG / no-library mechanics. Its "what to draw" rules still apply: depict the mechanism, label every arrow with what moves (`writes`, `polls every 30s`), draw the difference when comparing.
+User's choice; overrides any host guidance to hand-write SVG or avoid diagram libraries. Its "what to draw" rules still apply: depict the mechanism, label every arrow with what moves (`writes`, `polls every 30s`), draw the difference when comparing.
 
 Diagram markup, both outputs:
 

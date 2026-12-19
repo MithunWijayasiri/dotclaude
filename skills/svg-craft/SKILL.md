@@ -32,25 +32,15 @@ Several strong directions and the choice changes the result (concept, mood, comp
 
 ## 2. Baseline render — look before changing
 
-Never judge SVG from source. Screenshot it and Read the PNG:
+Never judge SVG from source. Render it to a PNG with headless Chrome or Chromium (whatever binary is installed) and look at the image:
 
 ```bash
-# Windows (Git Bash): screenshot path in Windows form
-"/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --disable-gpu --hide-scrollbars \
-  --window-size=1600,1000 --screenshot="<scratchpad-win-path>\\before.png" "file:///C:/path/to/art.svg"
-
-# macOS
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
-  --window-size=1600,1000 --screenshot="<scratchpad>/before.png" "file:///path/to/art.svg"
-
-# Linux: google-chrome, google-chrome-stable, chromium or chromium-browser (whichever exists)
-google-chrome --headless=new --disable-gpu --hide-scrollbars \
-  --window-size=1600,1000 --screenshot="<scratchpad>/before.png" "file:///path/to/art.svg"
-
+chrome --headless=new --disable-gpu --hide-scrollbars \
+  --window-size=1600,1000 --screenshot="<scratch>/before.png" "file:///path/to/art.svg"
 # later frame of the animation: add --virtual-time-budget=25000
 ```
 
-Window size = the viewBox aspect; also try narrow/wide sizes when `preserveAspectRatio` is `slice`.
+On Windows, give the screenshot path in Windows form. Window size = the viewBox aspect; also try narrow/wide sizes when `preserveAspectRatio` is `slice`.
 
 ## 3. Diagnose
 
@@ -138,6 +128,6 @@ Scenes with a focal object only. Enforces the depth rule above in code: far and 
 
 ## 9. Verify
 
-- Re-render, Read the PNG, compare to baseline; also a later frame (`--virtual-time-budget`). Check: kind unchanged, no overlaps, no clipped glows, no grey bands, focal object reads first, every element passes §5 (depth, brightness, scale, light, motion make sense).
+- Re-render, look at the PNG, compare to baseline; also a later frame (`--virtual-time-budget`). Check: kind unchanged, no overlaps, no clipped glows, no grey bands, focal object reads first, every element passes §5 (depth, brightness, scale, light, motion make sense).
 - Check output size against any cap.
 - Update mirrors of the art (alt text, captions, previews) when the description changes.

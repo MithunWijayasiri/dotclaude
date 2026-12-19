@@ -28,9 +28,9 @@ powershell -NoProfile -File "$SKILL\scripts\wt-create.ps1" -Main "$MAIN"
 
 Exit 1 → already inside `.claude/worktrees/`; worktrees don't nest. Tell user to `/git-worktree remove` or exit first.
 
-**2. Enter.** `EnterWorktree(name: "<name>")` → creates `.claude/worktrees/<name>` on a new branch, switches session cwd. Set `WT` = returned path. Report the branch name from the result.
+**2. Enter.** The harness picks the base ref (usually `origin/<default-branch>`, not local HEAD). User wants to stack on unpushed local work → stop before entering: the base comes from harness settings; ask to change it, or let the user change it. Never change it silently.
 
-Base ref = `worktree.baseRef` setting: `fresh` (default) branches from `origin/<default-branch>`, `head` from current local HEAD. Don't change it. User wants to stack on unpushed local work → `worktree.baseRef` must be `head` in settings first; don't flip it silently.
+Enter a new worktree named `<name>` through the harness → it creates `.claude/worktrees/<name>` on a new branch and switches session cwd. Set `WT` = its path. Report the branch name.
 
 **3. node_modules + `.env`** (one script):
 
@@ -68,9 +68,7 @@ git worktree list --porcelain
 
 Set `MAIN` = first `worktree` entry of that list (the main worktree) before entering; Create step 3 needs it.
 
-`EnterWorktree(path: "<chosen>")`, then re-run Create step 3 — worktrees from a bare `git worktree add`, or made before this skill, usually lack `node_modules` and `.env`.
-
-From inside a worktree, `EnterWorktree(path)` only reaches worktrees under the same repo's `.claude/worktrees/`. Worktrees elsewhere (sibling dirs) → exit to main repo first.
+Enter the chosen worktree, then re-run Create step 3 — worktrees from a bare `git worktree add`, or made before this skill, usually lack `node_modules` and `.env`. Harness can't reach a worktree outside `.claude/worktrees/` from inside another → exit to main repo first.
 
 ## Remove
 
@@ -92,9 +90,9 @@ powershell -NoProfile -File "$SKILL\scripts\wt-remove.ps1" -Wt "$WT" -Unlink
 
 Removes the junction only (non-recursive `DirectoryInfo.Delete()`; target keeps contents). Real directory or none → untouched. Exit codes: 0 ok, 1 error, 3 `node_modules` is a non-junction link (e.g. symlink). 1 or 3 → stop, tell user; no step 4 while a link may still be live. Script never removes the worktree itself.
 
-**4. Remove.** Session created the worktree via EnterWorktree → `ExitWorktree(action: "remove")` (`discard_changes: true` only after user confirmed step 2).
+**4. Remove.** Target is the current worktree and this session created it → exit it through the harness with removal (discard changes only after step-2 confirmation).
 
-Otherwise `ExitWorktree(action: "keep")` to return to main repo, then:
+Otherwise return to main repo (inside a worktree → exit it, keeping it), then:
 
 ```bash
 git worktree remove <path>
@@ -110,9 +108,9 @@ Only `.env*` copied. Other gitignored local state — saved auth/session state, 
 
 ## Per-repo check
 
-Root-level tooling that globs the whole tree compiles/lints every nested worktree copy. Runs from Create step 4 → check each independently (a `.gitignore` entry doesn't exclude worktrees from eslint), offer a fix for each missing exclusion. Fixes go in `$MAIN`, not cwd `$WT` — edits there change only the worktree's branch, while main keeps linting the nested copies:
+Root-level tooling that globs the whole tree (linters, type checkers, test runners) also scans every nested worktree copy. Runs from Create step 4 → check each tool on its own (a `.gitignore` entry doesn't exclude worktrees from them) and offer a fix for each missing exclusion. Fixes go in `$MAIN`, not cwd `$WT` — edits there change only the worktree's branch, while main keeps scanning the nested copies.
 
-- **.gitignore** — needs `.claude/worktrees/`; Claude Code doesn't add it.
-- **eslint** — nearly always affected. Flat config (`eslint.config.mjs`) auto-ignores only `**/node_modules/` and `.git/` → `.claude/worktrees/` needs a global ignore: a config object with only `ignores: [".claude/worktrees/"]` (works on every flat-config version; `globalIgnores()` from `eslint/config` is the same, where available); eslintrc needs it in `ignorePatterns`. Not all of `.claude/` — it drops lint on project files like `.claude/hooks/*.js`. Worse with `parserOptions.project` + `createDefaultProgram: true` — worktree files fall outside the project's program, each gets a slow fallback program.
-
-- **tsconfig** — usually nothing: tsc wildcards (`**/*`, `./**/*.ts`) skip dot-directories, so `include` never reaches `.claude/` unless a pattern names it (e.g. `.claude/**/*.ts`). One does → it pulls in every worktree's sources; offer adding `.claude/worktrees` to `exclude`, keeping existing entries, incl. any inherited via `extends` (a local `exclude` replaces it; rewrite those paths relative to this file). No `exclude` yet → also list `node_modules`, `bower_components`, `jspm_packages`, and the configured `outDir`; setting `exclude` drops those defaults.
+- `.gitignore` needs `.claude/worktrees/`; the harness doesn't add it.
+- Exclude `.claude/worktrees/`, never all of `.claude/` — that drops checks on project files like `.claude/hooks/*.js`.
+- eslint is nearly always affected: flat config ignores only `node_modules` and `.git` by default.
+- tsconfig rarely is (its wildcards skip dot-directories). Adding an `exclude` replaces the defaults and any inherited one → carry those entries over.
