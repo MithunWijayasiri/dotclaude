@@ -15,7 +15,7 @@ Skill encodes the user's process, not the agent's assumptions. Before writing, a
 - Inputs, outputs, tools, sibling skills it routes to.
 - Edge cases and hard rules.
 
-Ask targeted blocking questions, independent ones together (`ask-first` skill has the loop). Don't fill gaps with guesses — a wrong assumption gets baked into every future run.
+Ask about each open gap with a recommended answer. Don't guess — a wrong assumption gets baked into every future run.
 
 ## Description field
 
@@ -30,8 +30,7 @@ The description does the invocation work — it decides when the skill fires, so
 ## Triggering
 
 - `disable-model-invocation: true` in frontmatter makes the skill manual-only — it cannot auto-trigger.
-- On a manual-only skill, strip redundant "never auto-trigger / do not reach for this on your own" prose from the description and body; the flag enforces it mechanically. Keep only what the skill does, its manual triggers, and routing to sibling skills.
-- Manual-only description: same pattern, minus auto-trigger phrasing. Don't mention the slash command — it's the only way in.
+- On a manual-only skill, strip "never auto-trigger" prose (the flag enforces it) and don't mention the slash command — keep only scope, manual triggers, and sibling routing.
 
 ## Argument hint
 
@@ -45,7 +44,7 @@ The description does the invocation work — it decides when the skill fires, so
 
 ## Compaction caveat
 
-- Rationale/"why" lines in a SKILL.md are content, not filler — keep them. Compact genuine filler (hedging, restated titles, motivational lines) only. Skill instructions perform better when the model understands why; do not strip reasoning.
+Keep rationale/"why" lines — instructions perform better when the model understands why; strip genuine filler only.
 
 ## Self-check — failure modes
 
