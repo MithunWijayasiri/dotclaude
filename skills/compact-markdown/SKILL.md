@@ -1,6 +1,6 @@
 ---
 name: compact-markdown
-description: Use when creating or editing any `.md` file — skills, rules, CLAUDE.md, specs, design notes, guides. Handles telegraphic, content-only wording for agent-facing docs. Not for README.md → `readme-craft`, or non-markdown files.
+description: Use when creating or editing any `.md` file — skills, rules, CLAUDE.md, specs, design notes, guides. Handles telegraphic, content-only wording for agent-facing docs.
 ---
 
 # Compact Markdown
@@ -11,8 +11,7 @@ Markdown docs here exist for AI agents, not human reading pleasure. Write conten
 
 - Apply to any `.md` being created or edited — **except `README.md`**.
 - Apply only to **content you write or edit**. Do not rewrite existing surrounding prose you weren't asked to touch.
-- Compress wording; keep markdown valid and navigable.
-- Authoring a `SKILL.md`? Read `references/skill-authoring.md` for skill-specific rules (frontmatter, triggering, what not to compact).
+- Creating/editing a `SKILL.md`? Read `references/skill-authoring.md` for skill-specific rules.
 
 ## Core rule
 
@@ -33,8 +32,7 @@ Judgment overrides compression. **Never compress if it loses important info.** W
 - Congratulatory / motivational lines — "Great!", "Congrats!", "That's it!", "Happy coding!", "Now you're ready to...".
 - Hedging and throat-clearing — "It's worth noting that", "Basically", "Simply", "Of course", "As you can see".
 - Restating the prompt or the section title in the first sentence.
-- Summary / Conclusion sections that only restate the doc. Keep summaries that
-  capture decisions, risks, or takeaways.
+- Summary / Conclusion sections that only restate the doc. Keep summaries that capture decisions, risks, or takeaways.
 - Table of contents for docs short enough to scan.
 - Bold on every other phrase — everything emphasized = nothing emphasized.
 - Horizontal rules (`---`) between every section.
@@ -44,7 +42,7 @@ Judgment overrides compression. **Never compress if it loses important info.** W
 - Code blocks, inline code, CLI commands — verbatim, never paraphrased.
 - Examples and sample snippets — they carry the most signal per token. Drop only a duplicate/low-value example, never a useful one.
 - Tables — keep structured, do not flatten into prose.
-- Heading hierarchy — keep for navigation. Just cut filler headers.
+- Heading hierarchy — keep for navigation.
 - Any concrete detail: paths, flags, names, values, edge cases, gotchas.
 
 ## Shape
