@@ -55,4 +55,4 @@ Keep rationale/"why" lines — instructions perform better when the model unders
 - **No-op** — a line the model already obeys by default. Cut it.
 - **Missing gate** — step that deletes, pushes, overwrites, or writes externally (ticket, PR, message) with no approval ask right before it — an earlier clarifying step doesn't count. Add the ask.
 - **Silent failure** — step that can fail (tool missing, command errors, ref not found) with no stated next action. State it.
-- **Harness lock-in** — names a tool, model, connector, built-in agent, or per-OS command; harnesses swap these. State intent instead ("ask the user", "read-only subagent"). Keep work CLIs (`git`, `gh`), flags, and OS gotchas.
+- **Harness lock-in** — names a tool, model, connector, built-in agent, or per-OS command; harnesses swap these. State intent instead ("ask the user", "read-only subagent"). Keep work CLIs (`git`, `gh`), calls to the skill's own scripts, flags, and OS gotchas.

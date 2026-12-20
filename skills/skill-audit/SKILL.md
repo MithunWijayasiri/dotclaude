@@ -36,7 +36,7 @@ Audit-only additions:
 - **Instruction conflict** — contradicts global/project CLAUDE.md or a rule (e.g. routes to a skill/agent CLAUDE.md doesn't sanction, auto-runs checks CLAUDE.md forbids).
 - **Cross-file duplication** — restates its subagent's contract, CLAUDE.md, or a rule → pointer or cut.
 - **Collision** — triggers overlap another skill or a built-in slash command, with no `Not for → <sibling>` clause on either side. Manual-only → name collision only.
-- **Scope fit** — body and description differ in scope (either way), tool restrictions (if set) block what the steps need, or a file in `references/`/`scripts/` is never referenced (→ Sediment).
+- **Scope fit** — body and description differ in scope (either way), tool grants (if set) don't match the tools the steps use, or a file in `references/`/`scripts/` is never referenced (→ Sediment).
 - **Trigger test** (auto-invocable only) — draft 3 should-fire prompts (task described without naming the skill; terse phrasing or second trigger branch; task buried in a realistic request) and 1–2 near-miss should-not-fire prompts, ideally a sibling's territory. Judge current and proposed description against them; any misfire → finding.
 
 ## Report
