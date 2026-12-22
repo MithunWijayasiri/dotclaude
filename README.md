@@ -25,7 +25,7 @@ Plain markdown files for `~/.claude`. *Output styles* shape how Claude answers, 
 ## Output styles
 
 > [!TIP]
-> The [project page](https://mithunwijayasiri.github.io/dotclaude/) compares ASD-STE100 with Claude Code's built-in `Concise` and `Default` on the same question.
+> The [project page](https://mithunwijayasiri.github.io/dotclaude/) shows example answers in ASD-STE100.
 
 ### ASD-STE100
 
