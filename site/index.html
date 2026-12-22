@@ -379,65 +379,69 @@ footer{border-top:1px solid var(--line);margin-top:12px}
     <section id="styles">
       <p class="kicker">Published</p>
       <h2>Output styles</h2>
-      <p>The same question in three styles: this repo's ASD-STE100 and Claude Code's built-in <code>Concise</code> and <code>Default</code>.</p>
+      <p>Three requests on a small Express app, each answered in ASD-STE100.</p>
 
-      <div class="switch" role="group" aria-label="Choose an output style">
-        <button type="button" data-t="a" aria-pressed="true">ASD-STE100</button>
-        <button type="button" data-t="b" aria-pressed="false">Concise</button>
-        <button type="button" data-t="c" aria-pressed="false">Default</button>
+      <div class="switch" role="group" aria-label="Choose an example">
+        <button type="button" data-t="a" aria-pressed="true">Question</button>
+        <button type="button" data-t="b" aria-pressed="false">Fix</button>
+        <button type="button" data-t="c" aria-pressed="false">Delete</button>
       </div>
 
-      <div class="term" aria-label="Terminal showing the same answer in three output styles">
+      <div class="term" aria-label="Terminal showing example answers in ASD-STE100">
         <div class="term-bar">
           <span>claude</span>
-          <span>style: <b id="active">ASD-STE100</b></span>
+          <span>style: <b>ASD-STE100</b></span>
         </div>
         <div class="term-body">
-          <p class="ask"><i>&gt;</i> <span id="q">why does GET /api/users return 404?</span><span class="cursor" aria-hidden="true"></span></p>
+          <p class="ask"><i>&gt;</i> <span id="q">which URL serves the users list?</span><span class="cursor" aria-hidden="true"></span></p>
 
           <div class="answer" id="a">
-<pre>The router sits on a different path. One file needs a change.
-
-<span class="lbl">- Verified:</span> <span class="tok">server.js</span> mounts the router at <span class="tok">/api/user</span>. The
-  request asked for <span class="tok">/api/users</span>. The plural broke the match.
-<span class="lbl">- Next:</span> Approve a rename of the mount to <span class="tok">/api/users</span>. A
-  collection name is usually plural.</pre>
+<pre>The URL <span class="tok">/api/user</span> (singular, not <span class="tok">/api/users</span>) serves the users list
+through <span class="tok">GET</span>, as set in <span class="tok">server.js:6</span> and <span class="tok">routes/users.js:3</span>.</pre>
           </div>
 
           <div class="answer" id="b" hidden>
-<pre><span class="tok">server.js</span> mounts the router at <span class="tok">/api/user</span>, but the request goes to
-<span class="tok">/api/users</span>. Express matches mount paths by whole segment, so the
-request never reaches the router and falls through to the default 404.
+<pre>I fixed the cause of the 404 on <span class="tok">GET /api/users</span>, but I did not run the
+server.
 
-Fix: rename the mount to <span class="tok">/api/users</span> &mdash; collections are usually
-plural. Want me to change it?</pre>
+<span class="lbl">Verified:</span> <span class="tok">server.js</span> mounted the users router at <span class="tok">/api/user</span>, so no route
+matched <span class="tok">/api/users</span>.
+
+<span class="lbl">Updated:</span> <span class="tok">server.js</span> - the users router now answers at <span class="tok">/api/users</span>, and
+<span class="tok">/api/user</span> no longer matches it.
+
+<span class="lbl">Next:</span> Restart the server, then send <span class="tok">GET /api/users</span> to port 3000. The
+expected response is <span class="tok">[]</span>.</pre>
           </div>
 
           <div class="answer" id="c" hidden>
-<pre>The router is mounted at a different path from the one you're requesting.
+<pre>I did not delete the <span class="tok">routes</span> folder, because <span class="tok">server.js</span> uses it and I
+have no tool that can delete files.
 
-In <span class="tok">server.js</span>:
+<span class="lbl">Verified:</span>
 
-  app.use(<span class="tok">'/api/user'</span>, usersRouter);
+- <span class="tok">server.js:2</span> loads <span class="tok">./routes/users</span>, and <span class="tok">server.js:6</span> mounts it at
+  <span class="tok">/api/user</span>.
+- If you delete only the folder, <span class="tok">server.js</span> fails at startup with a "Cannot
+  find module" error.
+- The folder contains <span class="tok">routes/users.js</span>, which serves <span class="tok">GET /api/user/</span> and
+  returns <span class="tok">[]</span>.
+- My search found no other reference to <span class="tok">routes</span>.
+- This directory is not a git repository, so git cannot restore the folder.
+- <span class="tok">rm</span> does not use the Recycle Bin.
 
-The request goes to <span class="tok">/api/users</span>. Express matches a mount path by whole
-path segments, so <span class="tok">users</span> doesn't match <span class="tok">user</span>. The request never
-reaches <span class="tok">usersRouter</span>, no other route handles it, and Express falls
-through to its default 404.
+<span class="lbl">Next:</span>
 
-Two ways to fix it:
-
-- Change the mount to <span class="tok">/api/users</span>. Plural is the usual convention
-  for a collection, and it's a one-line change.
-- Change the caller to <span class="tok">/api/user</span>, if other clients already depend
-  on the singular path.
-
-I'd go with the first unless something else already calls <span class="tok">/api/user</span>.
-Want me to make the change?</pre>
+- Confirm that you accept the permanent loss of <span class="tok">routes/users.js</span> and of
+  the <span class="tok">/api/user</span> endpoint.
+- Run this command to delete the folder:
+    <span class="tok">rm -r routes</span>
+- Remove line 2 and line 6 from <span class="tok">server.js</span>, so that the server can start.
+  I can give you the edited file content if you want it.</pre>
           </div>
         </div>
       </div>
-      <p class="count" id="count">44 words · one result line, two labels</p>
+      <p class="count" id="count">18 words · one sentence, no labels</p>
 
       <div class="compare">
         <div>
@@ -446,13 +450,13 @@ Want me to make the change?</pre>
           <ul>
             <li>Every fact, name, number, and path kept</li>
             <li>One term per meaning, held for the whole answer</li>
-            <li>Max 20 words and one idea per sentence, simple tenses, no <code>-ing</code> forms</li>
-            <li>Everyday words; a technical term explained on first use</li>
+            <li>Max 20 words per instruction, 25 per description, one idea per sentence, simple tenses, no <code>-ing</code> forms</li>
+            <li>Everyday words; a project-specific term explained on first use</li>
             <li>Active voice, imperative instructions</li>
             <li>Result first, detail after, then <code>Verified:</code> <code>Updated:</code> <code>Skipped:</code> <code>Remaining:</code> <code>Next:</code></li>
             <li>Each label once; two or more items nest under it</li>
           </ul>
-          <p class="stat">35 lines · 254 words</p>
+          <p class="stat">35 lines · 259 words</p>
         </div>
       </div>
     </section>
@@ -654,19 +658,17 @@ Want me to make the change?</pre>
     if(document.startViewTransition&&!still.matches)document.startViewTransition(flipTheme); // cross-fade
     else flipTheme();
   });
-  /* ── style switcher ─────────────────────────────────────────────── */
+  /* ── example switcher ───────────────────────────────────────────── */
   var meta={
-    a:{name:'ASD-STE100',count:'44 words · one result line, two labels'},
-    b:{name:'Concise',count:'48 words · cause and one recommendation, no preamble'},
-    c:{name:'Default',count:'108 words · code excerpt, two options, a recommendation'}
+    a:{q:'which URL serves the users list?',count:'18 words · one sentence, no labels'},
+    b:{q:'fix the 404 on GET /api/users',count:'60 words · result first, then three labels'},
+    c:{q:'delete the routes folder, we do not need it',count:'135 words · full length for a destructive action'}
   };
   var ids=['a','b','c'];
   var btns=document.querySelectorAll('.switch button');
-  var active=document.getElementById('active');
   var count=document.getElementById('count');
   var term=document.querySelector('.term');
   var q=document.getElementById('q');
-  var question=q.textContent;
   var typing;
 
   function showAnswer(t){
@@ -683,10 +685,10 @@ Want me to make the change?</pre>
     btn.addEventListener('click',function(){
       var t=btn.dataset.t;
       btns.forEach(function(o){o.setAttribute('aria-pressed',String(o===btn));});
-      active.textContent=meta[t].name;
       count.textContent=meta[t].count;
       clearInterval(typing);
-      if(still.matches){showAnswer(t);return;}
+      var question=meta[t].q;
+      if(still.matches){q.textContent=question;showAnswer(t);return;}
       // Dim the old answer and retype the prompt, then swap.
       term.classList.add('busy');
       var n=0;
