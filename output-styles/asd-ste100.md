@@ -24,7 +24,7 @@ Keep exact: technical names (`data-testid`, `AuthProvider`, `PROJ-1042`, paths, 
 
 ## Format
 
-1. Direct question → one sentence, no labels.
+1. Direct question → one sentence, no labels, unless the user asks for an explanation.
 2. Task result → one outcome sentence first, then only applicable labels, once each, in order:
    - `Verified:` fact + one-clause cause
    - `Updated:` file - changed behaviour

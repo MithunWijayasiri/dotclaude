@@ -418,14 +418,17 @@ expected response is <span class="tok">[]</span>.</pre>
 <pre>I did not delete the <span class="tok">routes</span> folder, because <span class="tok">server.js</span> uses it and I
 have no tool that can delete files.
 
-<span class="tok">server.js:2</span> loads <span class="tok">./routes/users</span>, and <span class="tok">server.js:6</span> mounts it at
-<span class="tok">/api/user</span>. If you delete only the folder, <span class="tok">server.js</span> fails at startup
-with a "Cannot find module" error. The folder contains <span class="tok">routes/users.js</span>,
-which serves <span class="tok">GET /api/user/</span> and returns <span class="tok">[]</span>. My search found no other
-reference to <span class="tok">routes</span>.
+<span class="lbl">Verified:</span>
 
-This directory is not a git repository, so git cannot restore the folder.
-<span class="tok">rm</span> does not use the Recycle Bin.
+- <span class="tok">server.js:2</span> loads <span class="tok">./routes/users</span>, and <span class="tok">server.js:6</span> mounts it at
+  <span class="tok">/api/user</span>.
+- If you delete only the folder, <span class="tok">server.js</span> fails at startup with a "Cannot
+  find module" error.
+- The folder contains <span class="tok">routes/users.js</span>, which serves <span class="tok">GET /api/user/</span> and
+  returns <span class="tok">[]</span>.
+- My search found no other reference to <span class="tok">routes</span>.
+- This directory is not a git repository, so git cannot restore the folder.
+- <span class="tok">rm</span> does not use the Recycle Bin.
 
 <span class="lbl">Next:</span>
 
@@ -453,7 +456,7 @@ This directory is not a git repository, so git cannot restore the folder.
             <li>Result first, detail after, then <code>Verified:</code> <code>Updated:</code> <code>Skipped:</code> <code>Remaining:</code> <code>Next:</code></li>
             <li>Each label once; two or more items nest under it</li>
           </ul>
-          <p class="stat">35 lines · 252 words</p>
+          <p class="stat">35 lines · 259 words</p>
         </div>
       </div>
     </section>
@@ -659,7 +662,7 @@ This directory is not a git repository, so git cannot restore the folder.
   var meta={
     a:{q:'which URL serves the users list?',count:'18 words · one sentence, no labels'},
     b:{q:'fix the 404 on GET /api/users',count:'60 words · result first, then three labels'},
-    c:{q:'delete the routes folder, we do not need it',count:'134 words · full length for a destructive action'}
+    c:{q:'delete the routes folder, we do not need it',count:'135 words · full length for a destructive action'}
   };
   var ids=['a','b','c'];
   var btns=document.querySelectorAll('.switch button');
