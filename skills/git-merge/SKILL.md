@@ -1,6 +1,7 @@
 ---
 name: git-merge
-description: Merge one branch (usually the default branch) into the current branch while preserving local unstaged changes, resolving conflicts by understanding both sides, and catching silent semantic conflicts with the repo's own checks. Trigger on explicit `/git-merge`, or when the user asks to merge a branch or the default branch into their current branch — especially when they want to keep local-only unstaged changes.
+description: Merge one branch (usually the default branch) into the current branch while preserving local unstaged changes, resolving conflicts by understanding both sides, and catching silent semantic conflicts with the repo's own checks. Trigger on explicit `/git-merge`, when the user asks to resolve a PR's merge conflicts, or when the user asks to merge a branch or the default branch into their current branch — especially when they want to keep local-only unstaged changes.
+argument-hint: "<target branch, or PR URL/number> (optional)"
 ---
 
 # Git Merge — Safe Branch Integration
@@ -15,8 +16,20 @@ Scripts in this skill's `scripts/` folder (bash, run with cwd = repo root, as `b
 - Never auto-commit beyond the one merge the user authorized. `git commit`/`--amend` need explicit user approval — ask (amend / separate fixup / leave it).
 - `git add`/`stash`/`merge` are mutating — explain, then run (user already asked to merge = authorization for the merge itself).
 - Keep the user's local-only unstaged files OUT of any commit. Stage only merge-resolution files.
-- Never push unless asked.
+- Never push without an explicit ask or approval (step 7).
 - Never install tooling mid-merge. Run only checks the repo already has.
+
+## 0. PR input (URL or number)
+
+Skip when no PR given.
+
+```bash
+gh pr view <pr> --json url,state,headRefName,baseRefName,isCrossRepository
+```
+
+- Target = `baseRefName`, not the default branch — a stacked PR's base is the PR below.
+- Not on `headRefName` → `git checkout --no-overwrite-ignore <headRefName>` (no local branch yet: it tracks `origin/<headRefName>` after `git fetch origin`). Refuses over local changes → ask the user, don't force.
+- `gh` fails, `state` not `OPEN`, `url`'s owner/repo differs from `git remote get-url origin` (same branch names may exist here → wrong repo merged), or `isCrossRepository` (head on a fork; recon and push checks only cover `origin`) → report and stop.
 
 ## 1. Recon
 
@@ -37,7 +50,13 @@ Why:
 
 Hard-to-reverse + user's call. Ask: sync-then-merge (recommended, fully up to date, clean FF push) vs merge-into-outdated-HEAD (diverges from remote → messy push). Note it creates one merge commit.
 
-Recon says DIVERGED (behind and ahead) → `--ff-only` sync fails. Ask instead: rebase local-only commits onto `origin/<current-branch>` (linear, rewrites unpushed commits only) vs merge `origin/<current-branch>` first (extra merge commit). Then merge target.
+Recon says DIVERGED (behind and ahead) → `--ff-only` sync fails. First check whether the remote was rewritten (e.g. GitHub rebasing a stack):
+
+- Recon prints `same tree as origin/<current-branch>`, or every local commit in `git range-diff origin/<current-branch>...HEAD` is `=` or already landed → recommend `git reset --keep origin/<current-branch>`: nothing to replay, old commits stay in reflog. Ask, unless user/project instructions already say to move to the remote branch.
+- Already landed = `>` commit whose full SHA is in a merged lower PR: `gh pr view <n> --json state,commits --jq '.state, .commits[].oid'` prints `MERGED` + that SHA (`<n>` from the `(#n)` squash subject in `git log origin/<current-branch>`). Squash-merging several commits leaves them `>` though their content is in the target. `gh` fails or SHA not listed → not landed.
+- Any other `>` (local only) or `!` (changed) with differing trees → ask: rebase local-only commits onto `origin/<current-branch>` (linear, rewrites unpushed commits only) vs merge `origin/<current-branch>` first (extra merge commit).
+
+Then merge target.
 
 ## 3. Preserve local unstaged changes
 
@@ -68,6 +87,7 @@ Understand both sides before editing.
 - Read full file region, not just combined `diff --cc`; it hides shared context.
 - Overlapping logic → combine faithfully (keep both guards/branches).
 - Both sides changed SAME action → prefer newer/more-robust pattern, consistent with already-merged sibling blocks.
+- **Same change on both sides** (lower stacked PR squash-merged into target) → that PR's final head may hold later fixes the branch's copy lacks; keep them. `git fetch origin pull/<n>/head`, then `git diff <branch's copy commit> FETCH_HEAD`.
 - Parameterized method (HEAD) whose defaults reproduce target's plain version → keep parameterized superset.
 - Examples + removed/renamed-param caller handling: `references/conflict-resolution.md` (load on demand).
 
@@ -76,6 +96,8 @@ After each file, `git add` it to mark resolved. Final marker/unmerged check is i
 ## 5. Catch SILENT semantic conflicts — verify
 
 Git merges files independently. Signature change in file A + call in file B do NOT textually conflict but will NOT compile. **Always run the repo's OWN checks after resolving — and only those.** A merge must not introduce a toolchain the branch didn't have.
+
+Project instructions (`CLAUDE.md`, rules) naming pre-push checks such as tests or E2E → run those too, scoped to what the merge touched unless they say otherwise; a type check alone misses behavior conflicts. `merge-verify.sh` takes one command; run the rest directly.
 
 Find what already exists before running anything:
 
@@ -106,7 +128,10 @@ Prints: conflict markers (tracked, non-binary), unmerged files, check exit code 
 
 ## 7. Pre-push verification
 
-After the commit, run `bash scripts/merge-verify.sh [-- <check command>]` again. `PASS` = no conflict markers, check clean, FF-safe (`origin/<current-branch>` ancestor of HEAD; clean push, no force), nothing staged. Local-only unstaged changes are not committed → won't push. Don't run `git push`; tell user the command.
+After the commit, run `bash scripts/merge-verify.sh [-- <check command>]` again. `PASS` = no conflict markers, check clean, FF-safe (`origin/<current-branch>` ancestor of HEAD; clean push, no force), nothing staged. Local-only unstaged changes are not committed → won't push.
+
+- Branch request → don't run `git push` unless asked; tell user the command.
+- PR request → PR stays conflicted until pushed: report check results, then ask to push `<current-branch>` to `origin`. Approved → `git push origin <current-branch>`, report PR link, stop (no CI watching). Push rejected → report, rerun recon; never force.
 
 ## 8. Cleanup
 

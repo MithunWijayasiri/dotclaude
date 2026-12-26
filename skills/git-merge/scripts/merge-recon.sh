@@ -45,6 +45,9 @@ if git rev-parse -q --verify "refs/remotes/origin/$CUR" >/dev/null; then
   if [ "$BEHIND" -gt 0 ] && [ "$AHEAD" -gt 0 ]; then DIV=" (DIVERGED)"; fi
   echo
   echo "OWN REMOTE origin/$CUR: behind $BEHIND, ahead $AHEAD$DIV"
+  if [ -n "$DIV" ] && git diff --quiet HEAD "origin/$CUR"; then
+    echo " same tree as origin/$CUR (remote rewritten; moving to it loses no file content)"
+  fi
   if [ "$BEHIND" -gt 0 ]; then
     echo " behind commits:"
     git log --oneline "HEAD..origin/$CUR" | cap 15
